@@ -1,11 +1,13 @@
 import Image from "next/image";
-import { why, programs, subjects, formats, steps, founder, testimonials, gallery } from "@/data/content";
+import { why, programs, formats, steps, founder, testimonials, gallery } from "@/data/content";
+import { transport } from "@/data/pricing";
+import { ProgramPrice } from "./Price";
 import { faq, terms, termsNote } from "@/data/faq";
 import { site } from "@/config/site";
 import { BookingButton } from "./Booking";
 
 function Head({ id, title, lead, light }: { id: string; title: string; lead?: string; light?: boolean }) {
-  return <div className="mb-10 max-w-2xl"><h2 id={id} className={`h2 ${light ? "!text-white" : ""}`}>{title}</h2><span aria-hidden className="mt-3 block h-1 w-14 rounded bg-gold" />{lead && <p className={`mt-4 ${light ? "text-white/85" : "text-ink/75"}`}>{lead}</p>}</div>;
+  return <div className="mb-6 max-w-2xl"><h2 id={id} className={`h2 ${light ? "!text-white" : ""}`}>{title}</h2><span aria-hidden className="mt-3 block h-1 w-14 rounded bg-gold" />{lead && <p className={`mt-4 ${light ? "text-white/85" : "text-ink/75"}`}>{lead}</p>}</div>;
 }
 /** Sorot kata kunci: tulis **kata** di data, tampil sebagai highlight. */
 function Rich({ t }: { t: string }) {
@@ -41,7 +43,7 @@ export function Why() {
       <Head id="t-why" title="Mengapa Belajar di VALENCE?" />
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {why.map(([t, d], i) => { const k = tones[i]; return (
-          <li key={t} className={`group relative overflow-hidden rounded-card border p-6 pb-8 shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl motion-reduce:transition-none ${k.c}`}>
+          <li key={t} className={`group relative overflow-hidden rounded-card border p-5 pb-6 shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl motion-reduce:transition-none ${k.c}`}>
             <span aria-hidden className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-gold/20 transition-transform duration-500 group-hover:scale-[2.4] motion-reduce:transition-none" />
             <span aria-hidden className={`absolute right-5 top-4 font-display text-5xl font-extrabold opacity-20 ${k.h}`}>{String(i + 1).padStart(2, "0")}</span>
             <span className={`relative mb-5 flex h-14 w-14 items-center justify-center rounded-2xl transition duration-300 group-hover:rotate-12 group-hover:scale-110 ${k.b}`}><Ico n={whyIcons[i]} className="h-7 w-7" /></span>
@@ -57,91 +59,66 @@ export function Programs() {
   const sma = programs.filter((p) => p.level === "sma"), uni = programs.filter((p) => p.level === "uni");
   return (
     <section id="program" aria-labelledby="t-prog" className="section bg-white"><div className="container-x">
-      <Head id="t-prog" title="Program" lead="Pilih program sesuai jenjang dan kebutuhan akademikmu. Materi menyesuaikan kurikulum, silabus, dan ketersediaan tutor." />
-      <div className="grid overflow-hidden rounded-[1.75rem] border border-navy/10 shadow-sm lg:grid-cols-2">
-        <div className="bg-teal-50 p-6 sm:p-10">
+      <Head id="t-prog" title="Program & Harga" lead="Pilih program sesuai jenjangmu. Klik rentang harga untuk melihat rincian lengkap." />
+      <div className="grid overflow-hidden rounded-[1.5rem] border border-navy/10 shadow-sm lg:grid-cols-2">
+        <div className="bg-teal-50 p-5 sm:p-7">
           <p className="inline-block rounded-full bg-teal px-4 py-1 text-xs font-bold uppercase tracking-widest text-white">SMA</p>
-          <h3 className="mt-3 font-display text-2xl font-bold text-navy">Program SMA</h3>
-          <ul className="mt-6 space-y-3">
-            {sma.map((p) => <li key={p.name} className="group rounded-2xl border border-transparent p-4 transition duration-300 hover:translate-x-1 hover:border-teal/30 hover:bg-white hover:shadow-md">
+          <ul className="mt-3 space-y-2">
+            {sma.map((p, i) => <li key={p.name} className="rounded-2xl border border-transparent p-3 transition duration-300 hover:border-teal/30 hover:bg-white/70">
               <p className="text-xs font-semibold uppercase tracking-wide text-teal">{p.audience}</p>
-              <h4 className="font-display text-lg font-bold text-navy">{p.name}</h4>
+              <h3 className="font-display text-lg font-bold text-navy">{p.name}</h3>
               <p className="mt-1 text-sm text-ink/80">{p.text}</p>
-              <a href="#harga" className="mt-2 inline-block text-sm font-semibold text-teal underline-offset-4 hover:underline">Lihat harga<span className="sr-only"> {p.name}</span></a>
+              <ProgramPrice id={`harga-sma-${i}`} name={p.name} />
             </li>)}
           </ul>
         </div>
-        <div className="relative flex flex-col bg-navy p-6 text-white sm:p-10">
+        <div className="relative flex flex-col bg-navy p-5 text-white sm:p-7">
           <svg aria-hidden viewBox="0 0 200 200" className="pointer-events-none absolute -bottom-16 -right-16 h-72 w-72 text-mint/15" fill="none" stroke="currentColor" strokeWidth="1.5"><ellipse cx="100" cy="100" rx="90" ry="34" transform="rotate(-30 100 100)" /><ellipse cx="100" cy="100" rx="90" ry="34" transform="rotate(30 100 100)" /><circle cx="100" cy="100" r="9" fill="rgb(220 163 52)" stroke="none" /></svg>
-          <p className="inline-block self-start rounded-full bg-gold px-4 py-1 text-xs font-bold uppercase tracking-widest text-navy">Mahasiswa</p>
-          <h3 className="mt-3 font-display text-2xl font-bold">Program Mahasiswa</h3>
-          {uni.map((p) => <div key={p.name} className="relative mt-6 rounded-2xl bg-white/10 p-6 transition duration-300 hover:-translate-y-1 hover:bg-white/15">
+          <p className="relative inline-block self-start rounded-full bg-gold px-4 py-1 text-xs font-bold uppercase tracking-widest text-navy">Mahasiswa</p>
+          {uni.map((p) => <div key={p.name} className="relative mt-3 rounded-2xl bg-white/10 p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-mint">{p.audience}</p>
-            <h4 className="font-display text-xl font-bold">{p.name}</h4>
+            <h3 className="font-display text-xl font-bold">{p.name}</h3>
             <p className="mt-2 text-sm text-white/85">{p.text}</p>
-            <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-white/70">Panduan kategori</p>
-            <ul className="mt-2 flex flex-wrap gap-2">{["Basic · Semester 1–2", "Intermediate · Semester 3–4", "Advanced · Semester 5–6"].map((x) => <li key={x} className="rounded-full bg-white/15 px-3 py-1 text-xs">{x}</li>)}</ul>
-            <a href="#harga" className="mt-4 inline-block text-sm font-semibold text-gold underline-offset-4 hover:underline">Lihat harga<span className="sr-only"> {p.name}</span></a>
+            <ul className="mt-3 flex flex-wrap gap-2">{["Basic · Sem 1–2", "Intermediate · Sem 3–4", "Advanced · Sem 5–6"].map((x) => <li key={x} className="rounded-full bg-white/15 px-3 py-1 text-xs">{x}</li>)}</ul>
+            <ProgramPrice id="harga-uni" name={p.name} uni dark />
           </div>)}
+          <div className="relative mt-3 rounded-2xl bg-white/10 p-4">
+            <h3 className="font-display font-bold">Biaya transport kelas offline</h3>
+            <dl className="mt-2 divide-y divide-white/15 text-sm">{transport.map(([a, b]) => <div key={a} className="flex justify-between gap-3 py-1.5"><dt className="text-white/85">{a}</dt><dd className="text-right font-medium">{b}</dd></div>)}</dl>
+            <p className="mt-2 text-xs text-white/70">Zona ditentukan admin berdasarkan alamat. Pembagian biaya transport group offline dikonfirmasi admin.</p>
+          </div>
         </div>
       </div>
     </div></section>
   );
 }
-const sym: Record<string, string> = { Matematika: "π", Fisika: "λ", Kimia: "H₂O", Biologi: "DNA", Statistika: "σ" };
-export function Subjects() {
-  return (
-    <section id="mata-pelajaran" aria-labelledby="t-sub" className="section"><div className="container-x">
-      <Head id="t-sub" title="Mata Pelajaran" lead="Ikuti garisnya: setiap titik adalah mata pelajaran yang bisa kamu pilih." />
-      <div className="grid gap-8 sm:grid-cols-2">
-        {subjects.map((s) => (
-          <div key={s.level}>
-            <h3 className="inline-block rounded-full bg-navy px-5 py-1.5 font-display text-sm font-bold text-white">{s.level}</h3>
-            <ol className="relative mt-4 space-y-5 py-6">
-              <span aria-hidden className="absolute bottom-0 left-6 top-0 w-0.5 -translate-x-1/2 bg-gradient-to-b from-teal via-mint to-gold" />
-              <span aria-hidden className="absolute left-6 top-0 h-3 w-3 -translate-x-1/2 rounded-full bg-teal" />
-              <span aria-hidden className="absolute bottom-0 left-6 h-3 w-3 -translate-x-1/2 rounded-full bg-gold" />
-              {s.list.map((x) => (
-                <li key={x} className="group relative flex items-center gap-4">
-                  <span aria-hidden className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-teal bg-white text-xs font-bold text-teal transition duration-300 group-hover:scale-110 group-hover:border-gold group-hover:bg-gold group-hover:text-navy">{sym[x]}</span>
-                  <span className="rounded-xl bg-white px-4 py-2 font-semibold text-navy shadow-sm ring-1 ring-navy/10 transition duration-300 group-hover:translate-x-2 group-hover:ring-gold">{x}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        ))}
-      </div>
-    </div></section>
-  );
-}
+
 export function Formats() {
   return (
     <section id="format-belajar" aria-labelledby="t-fmt" className="section bg-teal-50"><div className="container-x">
       <Head id="t-fmt" title="Format Belajar" />
-      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {formats.map(([a, b], i) => <li key={a} className={`rounded-card border-l-4 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg ${["border-teal", "border-mint", "border-gold", "border-navy", "border-teal"][i]}`}>
-          <h3 className="font-display text-lg font-bold text-navy">{a}</h3><p className="mt-2 text-sm text-ink/80">{b}</p></li>)}
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {formats.map(([a, b], i) => <li key={a} className={`rounded-card border-t-4 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:last:col-span-2 lg:last:col-span-1 ${["border-teal", "border-mint", "border-gold", "border-navy", "border-teal"][i]}`}>
+          <h3 className="font-display font-bold text-navy">{a}</h3><p className="mt-1 text-sm text-ink/80">{b}</p></li>)}
       </ul>
     </div></section>
   );
 }
+
 export function HowToBook() {
   return (
-    <section id="cara-booking" aria-labelledby="t-how" className="section bg-navy text-white"><div className="container-x grid gap-10 lg:grid-cols-[.8fr_1.2fr]">
-      <div>
-        <Head id="t-how" title="Cara Booking" light />
-        <p className="rounded-xl bg-white/10 p-4 text-sm">Disarankan booking <strong>H-2</strong>. Permintaan H-1 boleh diajukan, tetapi ketersediaan tutor tidak dijamin dan diperlukan respons cepat.</p>
-        <div className="mt-6"><BookingButton /></div>
-      </div>
-      <ol className="relative space-y-4">
-        <span aria-hidden className="absolute bottom-4 left-4 top-4 w-0.5 -translate-x-1/2 bg-white/20" />
-        {steps.map((s, i) => <li key={i} className="group relative flex items-start gap-4">
-          <span aria-hidden className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-bold text-navy transition duration-300 group-hover:scale-125">{i + 1}</span>
-          <span className="rounded-xl bg-white/5 px-4 py-2 text-white/90 transition duration-300 group-hover:translate-x-1 group-hover:bg-white/10">{s}</span></li>)}
+    <section id="cara-booking" aria-labelledby="t-how" className="section bg-navy text-white"><div className="container-x">
+      <div className="flex flex-wrap items-end justify-between gap-4"><Head id="t-how" title="Cara Booking" light /><div className="mb-6"><BookingButton /></div></div>
+      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((s, i) => <li key={i} className="group rounded-xl bg-white/10 p-4 transition duration-300 hover:-translate-y-1 hover:bg-white/15">
+          <span aria-hidden className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-gold text-sm font-bold text-navy transition group-hover:scale-110">{i + 1}</span>
+          <p className="text-sm text-white/90">{s}</p></li>)}
       </ol>
+      <p className="mt-4 rounded-xl bg-white/10 p-3 text-sm">Disarankan booking <strong>H-2</strong>. Permintaan H-1 boleh diajukan, tetapi ketersediaan tutor tidak dijamin dan diperlukan respons cepat.</p>
     </div></section>
   );
 }
+
 export function Founder() {
   return (
     <section id="founder" aria-labelledby="t-fnd" className="section"><div className="container-x grid items-start gap-10 lg:grid-cols-[320px_1fr]">
@@ -157,7 +134,7 @@ export function Founder() {
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal transition group-hover:rotate-6 group-hover:bg-teal group-hover:text-white"><Ico n={ic} /></span>
           <div><h3 className="font-display font-bold text-navy">{a}</h3><p className="mt-1 text-sm leading-relaxed text-ink/80"><Rich t={b} /></p></div></li>)}</ul>
         <h3 className="mt-6 font-display font-bold text-navy">Pencapaian terpilih</h3>
-        <ul className="mt-2 grid gap-2 sm:grid-cols-2">{founder.achievements.map((a) => <li key={a} className="rounded-lg bg-gold-50 px-3 py-2 text-sm text-navy transition hover:-translate-y-0.5 hover:bg-gold/30">{a}</li>)}</ul>
+        <ul className="mt-2 grid gap-2 sm:grid-cols-2">{founder.achievements.map((a) => <li key={a} className="rounded-lg border border-teal/20 bg-teal-50 px-3 py-2 text-sm text-navy transition hover:-translate-y-0.5 hover:bg-mint-50">{a}</li>)}</ul>
       </div>
     </div></section>
   );
@@ -189,23 +166,22 @@ export function Testimonials() {
     </div></section>
   );
 }
-export function Terms() {
+export function TermsFaq() {
   return (
-    <section id="ketentuan" aria-labelledby="t-tnc" className="section"><div className="container-x max-w-3xl">
-      <Head id="t-tnc" title="Ketentuan Layanan" lead="Ringkasan ketentuan yang berlaku. Baca sebelum mengajukan booking." />
-      <div className="space-y-3">{terms.map(([a, b]) => <details key={a} className="card group !p-0"><summary className="cursor-pointer list-none px-6 py-4 font-semibold text-navy marker:content-none">{a}<span className="float-right text-teal group-open:rotate-45" aria-hidden>+</span></summary><p className="px-6 pb-5 text-sm text-ink/80">{b}</p></details>)}</div>
-      <p className="mt-4 text-sm text-ink/75">{termsNote}</p>
+    <section id="ketentuan" aria-labelledby="t-tnc" className="section bg-white"><div className="container-x grid gap-8 lg:grid-cols-2">
+      <div>
+        <Head id="t-tnc" title="Ketentuan Layanan" lead="Baca sebelum mengajukan booking." />
+        <div className="space-y-2">{terms.map(([a, b]) => <details key={a} className="card group !p-0"><summary className="cursor-pointer list-none px-5 py-3 text-sm font-semibold text-navy marker:content-none">{a}<span className="float-right text-teal group-open:rotate-45" aria-hidden>+</span></summary><p className="px-5 pb-4 text-sm text-ink/80">{b}</p></details>)}</div>
+        <p className="mt-3 text-xs text-ink/75">{termsNote}</p>
+      </div>
+      <div id="faq">
+        <Head id="t-faq" title="FAQ" lead="Pertanyaan yang paling sering diajukan." />
+        <div className="space-y-2">{faq.map(([a, b]) => <details key={a} className="card group !p-0"><summary className="cursor-pointer list-none px-5 py-3 text-sm font-semibold text-navy marker:content-none">{a}<span className="float-right text-teal group-open:rotate-45" aria-hidden>+</span></summary><p className="px-5 pb-4 text-sm text-ink/80">{b}</p></details>)}</div>
+      </div>
     </div></section>
   );
 }
-export function Faq() {
-  return (
-    <section id="faq" aria-labelledby="t-faq" className="section bg-white"><div className="container-x max-w-3xl">
-      <Head id="t-faq" title="Pertanyaan yang Sering Diajukan" />
-      <div className="space-y-3">{faq.map(([q, a]) => <details key={q} className="card group !p-0"><summary className="cursor-pointer list-none px-6 py-4 font-semibold text-navy marker:content-none">{q}<span className="float-right text-teal group-open:rotate-45" aria-hidden>+</span></summary><p className="px-6 pb-5 text-sm text-ink/80">{a}</p></details>)}</div>
-    </div></section>
-  );
-}
+
 export function Contact() {
   return (
     <section id="kontak" aria-labelledby="t-ktk" className="section"><div className="container-x">
@@ -224,7 +200,7 @@ export function Footer() {
   return (
     <footer className="border-t border-navy/10 bg-mint-50"><div className="container-x flex flex-col gap-6 py-10 sm:flex-row sm:justify-between">
       <div><Image src={site.images.logoHorizontal} alt="VALENCE" width={900} height={230} className="h-9 w-auto" /><p className="mt-3 max-w-xs text-sm text-ink/75">{site.tagline}</p></div>
-      <nav aria-label="Footer"><ul className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm"><li><a href="#program">Program</a></li><li><a href="#harga">Harga</a></li><li><a href="#ketentuan">Ketentuan Layanan</a></li><li><a href="#faq">FAQ</a></li><li><a href="#kontak">Kontak</a></li></ul></nav>
+      <nav aria-label="Footer"><ul className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm"><li><a href="#program">Program</a></li><li><a href="#program">Harga</a></li><li><a href="#ketentuan">Ketentuan Layanan</a></li><li><a href="#faq">FAQ</a></li><li><a href="#kontak">Kontak</a></li></ul></nav>
       <p className="text-xs text-ink/70 sm:self-end">© {new Date().getFullYear()} VALENCE. Seluruh hak cipta dilindungi.</p>
     </div></footer>
   );

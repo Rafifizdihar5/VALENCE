@@ -1,5 +1,6 @@
 import { site } from "@/config/site";
 import { BookingButton } from "./Booking";
+import { subjects } from "@/data/content";
 
 /** Tagline sebagai molekul: "Knowledge" dan "Potential" terikat (bonds with). */
 function TaglineMolecule() {
@@ -23,21 +24,26 @@ function TaglineMolecule() {
 }
 
 export function Hero() {
-  const stats = [["90 menit", "per sesi"], ["Private & Group", "pilih sesuai kebutuhan"], ["Online & Offline", "sesuai program & tutor"], ["SMA & Mahasiswa", "satu layanan"]];
   return (
     <section id="top" className="relative overflow-hidden bg-gradient-to-b from-teal-50 to-paper">
       <div className="container-x section relative">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_.85fr]">
+        <div className="grid items-center gap-6 lg:grid-cols-[1.15fr_.85fr]">
           <div>
-            <h1 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-navy sm:text-6xl">Belajar yang terarah, personal, dan terjangkau.</h1>
-            <p className="mt-6 max-w-xl text-lg text-ink/80">Pendampingan akademik untuk siswa SMA dan mahasiswa, mulai dari penguatan konsep hingga persiapan TKA, UTBK, dan Olimpiade Sains.</p>
-            <div className="mt-8 flex flex-wrap gap-3"><BookingButton /><a href="#program" className="btn-line">Lihat Program</a></div>
+            <h1 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-navy sm:text-5xl lg:text-6xl">Belajar yang terarah, personal, dan terjangkau.</h1>
+            <p className="mt-5 max-w-xl text-lg text-ink/80">Pendampingan akademik untuk siswa SMA dan mahasiswa, mulai dari penguatan konsep hingga persiapan TKA, UTBK, dan Olimpiade Sains.</p>
+            <div className="mt-6 flex flex-wrap gap-3"><BookingButton /><a href="#program" className="btn-line">Lihat Program & Harga</a></div>
           </div>
           <TaglineMolecule />
         </div>
-        <dl className="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {stats.map(([a, b]) => <div key={a} className="card !p-4 transition hover:-translate-y-1 hover:shadow-md"><dt className="font-display text-lg font-bold text-navy">{a}</dt><dd className="text-sm text-ink/70">{b}</dd></div>)}
-        </dl>
+        <div id="mata-pelajaran" className="mt-6">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-teal">Mata pelajaran</h2>
+          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {subjects.map((s) => <li key={s.name} className="group flex items-center gap-3 rounded-2xl border border-navy/10 bg-white p-3 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-md">
+              <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-teal text-xs font-bold text-teal transition duration-300 group-hover:scale-110 group-hover:border-gold group-hover:bg-gold group-hover:text-navy">{s.sym}</span>
+              <span><span className="block font-display font-bold text-navy">{s.name}</span><span className="block text-xs text-ink/70">{s.note}</span></span>
+            </li>)}
+          </ul>
+        </div>
       </div>
     </section>
   );

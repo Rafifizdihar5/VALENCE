@@ -17,8 +17,11 @@ export const programs = [
 ];
 
 export const subjects = [
-  { level: "SMA", list: ["Matematika", "Fisika", "Kimia", "Biologi"] },
-  { level: "Mahasiswa", list: ["Matematika", "Fisika", "Kimia", "Biologi", "Statistika"] },
+  { name: "Matematika", sym: "π", note: "SMA & Mahasiswa" },
+  { name: "Fisika", sym: "λ", note: "SMA & Mahasiswa" },
+  { name: "Kimia", sym: "H₂O", note: "SMA & Mahasiswa" },
+  { name: "Biologi", sym: "DNA", note: "SMA & Mahasiswa" },
+  { name: "Statistika", sym: "σ", note: "Khusus mahasiswa" },
 ];
 
 export const formats = [
@@ -43,9 +46,9 @@ export const founder = {
   gpa: "3,98",
   vision: "Menghadirkan pendidikan berkualitas dan terjangkau yang membantu siswa dan mahasiswa memahami konsep secara mendalam, menghubungkan ilmu pengetahuan dengan kehidupan nyata, serta mengembangkan potensi akademik melalui pembelajaran yang terarah dan personal.",
   facts: [
-    ["Pengalaman mengajar", "book", "Lebih dari **1 tahun 8 bulan**, jenjang **SMP, SMA, hingga mahasiswa**. Mengajar **Kimia, Matematika, dan Bahasa Inggris**, dari **Kurikulum Nasional** hingga **Kurikulum Cambridge**."],
-    ["Keahlian Kimia", "flask", "**Kimia Analitik**, **Kimia Anorganik**, dan **Kimia Organik**. Pengalaman mentoring mencakup **Kimia Analitik**, **Kimia Fisik**, dan **Kimia Anorganik**."],
-    ["Pendampingan", "users", "Mentor **Olimpiade Kimia** di **MAN 2 Kota Malang**; mendampingi lebih dari **15 siswa** dan membantu menghasilkan lebih dari **5 capaian prestasi tingkat nasional**."],
+    ["Pengalaman mengajar", "book", "Lebih dari **1 tahun 8 bulan** mengajar jenjang SMP, SMA, hingga mahasiswa: Kimia, Matematika, dan Bahasa Inggris, dari Kurikulum Nasional hingga Kurikulum Cambridge."],
+    ["Keahlian Kimia", "flask", "**Kimia Analitik, Anorganik, dan Organik**. Pengalaman mentoring mencakup Kimia Analitik, Kimia Fisik, dan Kimia Anorganik."],
+    ["Pendampingan", "users", "Mentor Olimpiade Kimia di MAN 2 Kota Malang; mendampingi lebih dari **15 siswa** dan membantu menghasilkan lebih dari **5 capaian prestasi tingkat nasional**."],
   ],
   achievements: ["Beasiswa Unggulan 2025", "Juara 1 ON-MIPA Kimia tingkat universitas 2026", "Google Student Ambassador 2026", "Pendanaan Program Wirausaha Mahasiswa (PMW) Universitas Brawijaya 2026"],
 };

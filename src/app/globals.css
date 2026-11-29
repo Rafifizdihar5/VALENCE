@@ -25,7 +25,7 @@ body { @apply bg-paper font-sans text-ink antialiased; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 @layer components {
   .container-x { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
-  .section { @apply py-16 sm:py-24; }
+  .section { @apply py-10 sm:py-14; }
   .h2 { @apply font-display text-3xl font-extrabold tracking-tight text-navy sm:text-4xl; }
   .card { @apply rounded-card border border-navy/10 bg-white p-6 shadow-sm; }
   .btn { @apply inline-flex min-h-[44px] items-center justify-center rounded-full px-6 py-2.5 text-sm font-semibold transition-colors; }
@@ -38,3 +38,7 @@ body { @apply bg-paper font-sans text-ink antialiased; }
 .atom { animation: float 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; transition: scale .3s; cursor: default; }
 .atom:hover { scale: 1.07; }
 @media (prefers-reduced-motion: reduce) { .atom { animation: none; } }
+
+/* Popup harga (Popover API bawaan browser, tanpa JavaScript) */
+.price-pop { margin: auto; width: min(92vw, 38rem); max-height: 88vh; overflow: auto; padding: 0; border: 0; border-radius: 1rem; background: #fff; color: rgb(var(--ink)); box-shadow: 0 25px 60px rgb(12 35 64 / .35); }
+.price-pop::backdrop { background: rgb(12 35 64 / .55); }

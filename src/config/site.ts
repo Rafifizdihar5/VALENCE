@@ -22,7 +22,7 @@ export const site = {
   },
 };
 export const nav = [
-  { href: "#program", label: "Program" },
+  { href: "#program", label: "Program & Harga" },
   { href: "#mata-pelajaran", label: "Mata Pelajaran" },
   { href: "#mengapa-valence", label: "Mengapa VALENCE" },
   { href: "#founder", label: "Founder" },
