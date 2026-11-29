@@ -30,14 +30,10 @@ export const formats = [
 ] as const;
 
 export const steps = [
-  "Pelajari program, format, harga, dan Ketentuan Layanan.",
   "Klik Booking Sesi dan isi Google Form. Ini adalah permintaan booking, bukan konfirmasi instan.",
-  "Admin memeriksa permintaan dan ketersediaan tutor.",
-  "Admin mengusulkan tutor dan jadwal kepada kamu.",
-  "Kamu menyetujui tutor dan jadwal yang diusulkan.",
-  "Setelah itu, pembayaran dilakukan melalui QRIS.",
-  "Admin memverifikasi pembayaran secara manual.",
-  "Admin mengonfirmasi booking. Booking resmi setelah pembayaran terverifikasi.",
+  "Admin memeriksa ketersediaan tutor, lalu mengusulkan tutor dan jadwal kepada kamu.",
+  "Setujui tutor dan jadwal, lalu bayar melalui QRIS.",
+  "Admin memverifikasi pembayaran. Setelah itu booking resmi dikonfirmasi.",
 ];
 
 export const founder = {
