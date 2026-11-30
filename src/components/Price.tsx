@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { highSchool, university, sessionsPacks, rp } from "@/data/pricing";
+import { highSchool, university, sessionsPacks, rp, type TransportRow } from "@/data/pricing";
 import { BookingButton } from "./Booking";
 
 const range = (a: number[]): [number, number] => [Math.min(...a), Math.max(...a)];
@@ -48,5 +48,22 @@ export function ProgramPrice({ id, name, uni = false, dark = false }: { id: stri
         </div>
       </div>
     </>
+  );
+}
+
+/** Popup daftar wilayah per zona transport (Popover API bawaan browser). */
+export function ZonePopup({ id, row }: { id: string; row: TransportRow }) {
+  return (
+    <div id={id} className="price-pop text-left text-ink" {...({ popover: "auto" } as object)}>
+      <div className="flex items-start justify-between gap-3 border-b border-navy/10 p-4">
+        <div><p className="text-xs font-semibold uppercase tracking-wide text-teal">{row.cost}</p><h3 className="font-display text-lg font-bold text-navy">{row.label.replace(" di luar Kota Malang", "")}</h3></div>
+        <button type="button" aria-label="Tutup" {...({ popovertarget: id, popovertargetaction: "hide" } as object)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy/5 text-navy hover:bg-navy/10">✕</button>
+      </div>
+      <div className="p-4">
+        <p className="text-sm font-semibold text-navy">Wilayah cakupan awal</p>
+        <ul className="mt-2 space-y-1.5 text-sm text-ink/85">{row.areas?.map((a) => <li key={a} className="flex gap-2"><span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />{a}</li>)}</ul>
+        <p className="mt-4 text-xs text-ink/70">Zona final ditentukan admin berdasarkan link Google Maps lokasi belajar.</p>
+      </div>
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { why, programs, formats, steps, founder, testimonials, gallery } from "@/data/content";
 import { transport } from "@/data/pricing";
-import { ProgramPrice } from "./Price";
+import { ProgramPrice, ZonePopup } from "./Price";
 import { faq, terms, termsNote } from "@/data/faq";
 import { site } from "@/config/site";
 import { BookingButton } from "./Booking";
@@ -84,7 +84,8 @@ export function Programs() {
           </div>)}
           <div className="relative mt-3 rounded-2xl bg-white/10 p-4">
             <h3 className="font-display font-bold">Biaya transport kelas offline</h3>
-            <dl className="mt-2 divide-y divide-white/15 text-sm">{transport.map(([a, b]) => <div key={a} className="flex justify-between gap-3 py-1.5"><dt className="text-white/85">{a}</dt><dd className="text-right font-medium">{b}</dd></div>)}</dl>
+            <dl className="mt-2 divide-y divide-white/15 text-sm">{transport.map((t, i) => <div key={t.label} className="flex items-center justify-between gap-3 py-1.5"><dt className="text-white/85">{t.label}</dt><dd className="text-right font-medium">{t.cost}{t.areas && <button type="button" {...({ popovertarget: `zona-${i}` } as object)} className="ml-2 rounded-full bg-gold px-2.5 py-0.5 text-xs font-semibold text-navy transition hover:bg-gold/85">Lihat wilayah</button>}</dd></div>)}</dl>
+            {transport.map((t, i) => t.areas ? <ZonePopup key={t.label} id={`zona-${i}`} row={t} /> : null)}
             <p className="mt-2 text-xs text-white/70">Zona ditentukan admin berdasarkan alamat. Pembagian biaya transport group offline dikonfirmasi admin.</p>
           </div>
         </div>

@@ -16,10 +16,10 @@ export const university = [
   { cat: "Intermediate", sem: "Semester 3–4", private: 110000, online: 90000, offline: 90000 },
   { cat: "Advanced", sem: "Semester 5–6", private: 125000, online: 100000, offline: 100000 },
 ];
-export const transport = [
-  ["Di dalam Kota Malang", "Tanpa biaya transport tambahan"],
-  ["Zona 1 di luar Kota Malang", "Rp10.000 per kedatangan tutor"],
-  ["Zona 2 di luar Kota Malang", "Rp16.000 per kedatangan tutor"],
-  ["Zona 3 di luar Kota Malang", "Rp22.000 per kedatangan tutor"],
-  ["Di luar zona yang ditentukan", "Disepakati secara individual dengan admin"],
+export type TransportRow = { label: string; cost: string; areas?: string[] };
+export const transport: TransportRow[] = [
+  { label: "Di dalam Kota Malang", cost: "Tanpa biaya transport tambahan" },
+  { label: "Zona 1 di luar Kota Malang", cost: "Rp10.000 per kedatangan tutor", areas: ["Dau", "Karangploso", "Pakis", "Pakisaji", "Wagir", "Tajinan"] },
+  { label: "Zona 2 di luar Kota Malang", cost: "Rp16.000 per kedatangan tutor", areas: ["Kota Batu (terutama pusat Kota Batu dan area yang masih terjangkau dari UB)", "Singosari", "Lawang"] },
+  { label: "Di luar zona yang ditentukan", cost: "Disepakati secara individual dengan admin" },
 ];
