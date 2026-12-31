@@ -4,9 +4,8 @@ export const site = {
   tagline: "Where Knowledge Bonds with Potential.",
   description:
     "VALENCE: layanan pembelajaran akademik yang personal dan terjangkau untuk siswa SMA dan mahasiswa. Private atau group, online atau offline, termasuk persiapan TKA, UTBK, dan Olimpiade Sains.",
-  // Satu-satunya URL Google Form booking. Isi di sini ATAU lewat env NEXT_PUBLIC_BOOKING_FORM_URL (Vercel).
-  // Jika dikosongkan, tombol booking tampil sebagai placeholder (tidak menaut ke URL palsu).
-  bookingFormUrl: process.env.NEXT_PUBLIC_BOOKING_FORM_URL ?? "https://forms.gle/5MQiezS9TRGLZUCH7",
+  // Semua tombol booking membuka form booking di website (halaman /booking).
+  bookingHref: "/booking",
   bookingLabel: "Booking Sesi",
   // Domain belum ditentukan. Isi lewat env NEXT_PUBLIC_SITE_URL setelah ada.
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",

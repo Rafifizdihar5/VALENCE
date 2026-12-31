@@ -37,3 +37,8 @@ Alternatif CLI: `npm i -g vercel && vercel --prod`.
 - URL Google Form; domain; gambar Open Graph (opsional).
 - Kebijakan T&C yang belum diputuskan (pembatalan siswa, refund, dsb.) sengaja tidak ditulis; privacy policy belum ada (tidak ada tautannya).
 - Foto kelas dan tangkapan layar sesi online beresolusi rendah; ganti dengan file asli bila ada.
+
+## Booking di website (Supabase)
+- Form ada di `/booking`; data tersimpan di Supabase dan diteruskan ke Google Sheets + Calendar lewat `valence-booking-webhook.gs`.
+- Salin `.env.example` menjadi `.env.local` (lokal) atau isi sebagai Environment Variables di Vercel. `SUPABASE_SERVICE_ROLE_KEY` bersifat rahasia dan hanya dipakai di server.
+- Persetujuan, pertanyaan tambahan, dan teks form disimpan di tabel `form_consents`, `form_questions`, `form_settings` (akan dikelola dari halaman admin).

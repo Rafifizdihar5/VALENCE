@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { why, programs, formats, steps, founder, testimonials, gallery } from "@/data/content";
-import { transport } from "@/data/pricing";
+import { why, formats, steps, founder, gallery } from "@/data/content";
+import type { Program, Zone, Testi, Tutor } from "@/lib/types";
 import { ProgramPrice, ZonePopup } from "./Price";
 import { faq, terms, termsNote } from "@/data/faq";
 import { site } from "@/config/site";
@@ -55,8 +55,8 @@ export function Why() {
     </div></section>
   );
 }
-export function Programs() {
-  const sma = programs.filter((p) => p.level === "sma"), uni = programs.filter((p) => p.level === "uni");
+export function Programs({ programs, zones }: { programs: Program[]; zones: Zone[] }) {
+  const sma = programs.filter((p) => p.level === "sma"), uni = programs.filter((p) => p.level === "mahasiswa");
   return (
     <section id="program" aria-labelledby="t-prog" className="section bg-white"><div className="container-x">
       <Head id="t-prog" title="Program & Harga" lead="Pilih program sesuai jenjangmu. Klik rentang harga untuk melihat rincian lengkap." />
@@ -67,25 +67,25 @@ export function Programs() {
             {sma.map((p, i) => <li key={p.name} className="rounded-2xl border border-transparent p-3 transition duration-300 hover:border-teal/30 hover:bg-white/70">
               <p className="text-xs font-semibold uppercase tracking-wide text-teal">{p.audience}</p>
               <h3 className="font-display text-lg font-bold text-navy">{p.name}</h3>
-              <p className="mt-1 text-sm text-ink/80">{p.text}</p>
-              <ProgramPrice id={`harga-sma-${i}`} name={p.name} />
+              <p className="mt-1 text-sm text-ink/80">{p.description}</p>
+              <ProgramPrice id={`harga-sma-${i}`} program={p} />
             </li>)}
           </ul>
         </div>
         <div className="relative flex flex-col bg-navy p-5 text-white sm:p-7">
           <svg aria-hidden viewBox="0 0 200 200" className="pointer-events-none absolute -bottom-16 -right-16 h-72 w-72 text-mint/15" fill="none" stroke="currentColor" strokeWidth="1.5"><ellipse cx="100" cy="100" rx="90" ry="34" transform="rotate(-30 100 100)" /><ellipse cx="100" cy="100" rx="90" ry="34" transform="rotate(30 100 100)" /><circle cx="100" cy="100" r="9" fill="rgb(220 163 52)" stroke="none" /></svg>
           <p className="relative inline-block self-start rounded-full bg-gold px-4 py-1 text-xs font-bold uppercase tracking-widest text-navy">Mahasiswa</p>
-          {uni.map((p) => <div key={p.name} className="relative mt-3 rounded-2xl bg-white/10 p-4">
+          {uni.map((p, i) => <div key={p.name} className="relative mt-3 rounded-2xl bg-white/10 p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-mint">{p.audience}</p>
             <h3 className="font-display text-xl font-bold">{p.name}</h3>
-            <p className="mt-2 text-sm text-white/85">{p.text}</p>
+            <p className="mt-2 text-sm text-white/85">{p.description}</p>
             <ul className="mt-3 flex flex-wrap gap-2">{["Basic · Sem 1–2", "Intermediate · Sem 3–4", "Advanced · Sem 5–6"].map((x) => <li key={x} className="rounded-full bg-white/15 px-3 py-1 text-xs">{x}</li>)}</ul>
-            <ProgramPrice id="harga-uni" name={p.name} uni dark />
+            <ProgramPrice id={`harga-uni-${i}`} program={p} dark />
           </div>)}
           <div className="relative mt-3 rounded-2xl bg-white/10 p-4">
             <h3 className="font-display font-bold">Biaya transport kelas offline</h3>
-            <dl className="mt-2 divide-y divide-white/15 text-sm">{transport.map((t, i) => <div key={t.label} className="flex items-center justify-between gap-3 py-1.5"><dt className="text-white/85">{t.label}</dt><dd className="text-right font-medium">{t.cost}{t.areas && <button type="button" {...({ popovertarget: `zona-${i}` } as object)} className="ml-2 rounded-full bg-gold px-2.5 py-0.5 text-xs font-semibold text-navy transition hover:bg-gold/85">Lihat wilayah</button>}</dd></div>)}</dl>
-            {transport.map((t, i) => t.areas ? <ZonePopup key={t.label} id={`zona-${i}`} row={t} /> : null)}
+            <dl className="mt-2 divide-y divide-white/15 text-sm">{zones.map((t, i) => <div key={t.label} className="flex items-center justify-between gap-3 py-1.5"><dt className="text-white/85">{t.label}</dt><dd className="text-right font-medium">{t.cost}{t.areas.length > 0 && <button type="button" {...({ popovertarget: `zona-${i}` } as object)} className="ml-2 rounded-full bg-gold px-2.5 py-0.5 text-xs font-semibold text-navy transition hover:bg-gold/85">Lihat wilayah</button>}</dd></div>)}</dl>
+            {zones.map((t, i) => t.areas.length > 0 ? <ZonePopup key={t.label} id={`zona-${i}`} row={t} /> : null)}
             <p className="mt-2 text-xs text-white/70">Zona ditentukan admin berdasarkan alamat. Pembagian biaya transport group offline dikonfirmasi admin.</p>
           </div>
         </div>
@@ -147,12 +147,33 @@ const qTone = [
   { c: "bg-gold-50 border-gold/40", q: "text-gold/50", t: "text-ink/85", n: "text-navy", r: "text-ink/70" },
 ];
 const rot = ["-rotate-3", "rotate-2", "-rotate-1"];
-export function Testimonials() {
+export function Tutors({ tutors }: { tutors: Tutor[] }) {
+  if (!tutors.length) return null;
+  return (
+    <section id="tutor" aria-labelledby="t-tutor" className="section pt-0"><div className="container-x">
+      <Head id="t-tutor" title="Tim Tutor" />
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {tutors.map((t) => <li key={t.id} className="group flex gap-3 rounded-card border border-navy/10 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md">
+          {t.photo_url ? <img src={t.photo_url} alt={`Foto ${t.name}`} width={56} height={56} loading="lazy" className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-mint/50" />
+            : <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-teal-50 font-display text-xl font-bold text-teal">{t.name[0]}</span>}
+          <div className="min-w-0">
+            <h3 className="font-display font-bold text-navy">{t.name}</h3>
+            <p className="text-xs font-medium text-teal">{t.headline}</p>
+            {t.bio && <p className="mt-1 text-sm text-ink/80">{t.bio}</p>}
+            {t.subjects.length > 0 && <ul className="mt-2 flex flex-wrap gap-1">{t.subjects.map((s) => <li key={s} className="rounded-full bg-mint-50 px-2 py-0.5 text-[11px] font-medium text-teal">{s}</li>)}</ul>}
+          </div>
+        </li>)}
+      </ul>
+    </div></section>
+  );
+}
+
+export function Testimonials({ items }: { items: Testi[] }) {
   return (
     <section id="testimoni" aria-labelledby="t-tes" className="section bg-white"><div className="container-x">
       <Head id="t-tes" title="Cerita Belajar" lead="Kesan dari siswa dan mahasiswa yang pernah belajar bersama VALENCE." />
       <ul className="md:columns-2 md:gap-5 [&>li]:mb-5 [&>li]:break-inside-avoid">
-        {testimonials.map((t, i) => { const k = qTone[i % 4]; return (
+        {items.map((t, i) => { const k = qTone[i % 4]; return (
           <li key={t.name} className={`group relative overflow-hidden rounded-card border p-6 pt-8 shadow-sm transition duration-300 hover:-translate-y-1 hover:rotate-[-0.6deg] hover:shadow-xl ${k.c}`}>
             <span aria-hidden className={`absolute right-4 top-0 font-display text-8xl font-extrabold leading-none ${k.q}`}>”</span>
             <blockquote className={`relative text-sm leading-relaxed ${k.t}`}>“{t.text}”</blockquote>
