@@ -41,16 +41,25 @@ export async function getFormConfig(): Promise<FormConfig> {
   const sb = publicClient();
   if (!sb) return fallbackForm;
   try {
-    const [c, q, st] = await Promise.all([
+    const [c, q, st, ar, ab] = await Promise.all([
       sb.from("form_consents").select("*").eq("is_active", true).order("sort_order"),
       sb.from("form_questions").select("*").eq("is_active", true).order("sort_order"),
       sb.from("form_settings").select("*"),
+      sb.from("availability_rules").select("*").order("weekday"),
+      sb.from("availability_blackouts").select("*").gte("date", new Date().toISOString().slice(0, 10)).order("date"),
     ]);
-    if (c.error || q.error || st.error) return fallbackForm;
+    if (c.error || q.error || st.error || ar.error || ab.error) return fallbackForm;
+    const settings = { ...fallbackForm.settings, ...Object.fromEntries(st.data.map((x: any) => [x.key, x.value])) };
+    const t5 = (t: string | null) => (t ? t.slice(0, 5) : undefined);
     return {
       consents: c.data.map((x: any) => ({ id: x.id, label: x.label })),
       questions: q.data.map((x: any) => ({ id: x.id, label: x.label, help: x.help, kind: x.kind, options: x.options ?? [], required: x.is_required })),
-      settings: { ...fallbackForm.settings, ...Object.fromEntries(st.data.map((x: any) => [x.key, x.value])) },
+      settings,
+      availability: {
+        step: Number(settings.slot_step_min) || 30,
+        rules: ar.data.length === 7 ? ar.data.map((r: any) => ({ weekday: r.weekday, open: r.is_open, start: t5(r.start_time)!, end: t5(r.end_time)! })) : fallbackForm.availability.rules,
+        blackouts: ab.data.map((x: any) => ({ date: x.date, start: t5(x.start_time), end: t5(x.end_time), reason: x.reason })),
+      },
     };
   } catch {
     return fallbackForm;

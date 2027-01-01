@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { serviceClient } from "@/lib/supabase";
 import { getSiteData, getFormConfig } from "@/lib/data";
+import { slotsFor } from "@/lib/availability";
 import { estimate, KELAS_SMA, SEMESTER, SUBJECTS_SMA, SUBJECTS_MHS } from "@/lib/price";
 
 export const runtime = "nodejs";
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
   const name = str(b.name, 80), wa = str(b.wa, 20).replace(/[\s-]/g, "");
   if (name.length < 2) return bad("Nama wajib diisi.");
   if (!WA_RX.test(wa)) return bad("Nomor WhatsApp tidak valid.");
-  const { programs } = await getSiteData();
+  const [{ programs }, cfg] = await Promise.all([getSiteData(), getFormConfig()]);
   const prog = programs.find((p) => p.id === b.programId);
   if (!prog) return bad("Program tidak ditemukan. Muat ulang halaman.");
   const uni = prog.level === "mahasiswa";
@@ -42,6 +43,7 @@ export async function POST(req: Request) {
     const d = str(slots[i]?.date, 10), t = str(slots[i]?.time, 5);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{2}:\d{2}$/.test(t)) return bad(`Jadwal sesi ${i + 1} tidak valid.`);
     if (d < min) return bad(`Jadwal sesi ${i + 1} minimal mulai besok.`);
+    if (!slotsFor(d, cfg.availability).includes(t)) return bad(`Jam sesi ${i + 1} tidak tersedia. Pilih jam lain.`);
     const dt = new Date(`${d}T${t}:00+07:00`);
     if (isNaN(dt.getTime()) || seen.has(dt.toISOString())) return bad(`Jadwal sesi ${i + 1} tidak valid atau duplikat.`);
     seen.add(dt.toISOString());
@@ -58,7 +60,6 @@ export async function POST(req: Request) {
     groupSize = Number(b.groupSize);
     if (!Number.isInteger(groupSize) || groupSize < 2 || groupSize > (mode === "online" ? 5 : 3)) return bad(`Group minimal 2 siswa, maksimal ${mode === "online" ? 5 : 3}.`);
   }
-  const cfg = await getFormConfig();
   const agreed: string[] = Array.isArray(b.agree) ? b.agree : [];
   if (!cfg.consents.every((c) => agreed.includes(c.id))) return bad("Semua persetujuan wajib dicentang.");
   const extra: { q: string; a: string }[] = [];

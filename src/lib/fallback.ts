@@ -1,6 +1,7 @@
 import { programs as P, testimonials as T } from "@/data/content";
 import { highSchool, university, transport } from "@/data/pricing";
 import type { SiteData, FormConfig } from "./types";
+import { defaultAvailability } from "./availability";
 
 /** Data cadangan (dipakai bila Supabase belum dikonfigurasi, misalnya saat pratinjau). */
 export const fallbackData: SiteData = {
@@ -16,6 +17,7 @@ export const fallbackData: SiteData = {
 };
 
 export const fallbackForm: FormConfig = {
+  availability: defaultAvailability,
   consents: [
     { id: "c1", label: "Saya sudah membaca dan memahami Panduan Ketentuan Layanan (TNC) VALENCE." },
     { id: "c2", label: "Saya memahami ini adalah permintaan booking, bukan konfirmasi. Booking resmi setelah tutor dan jadwal saya setujui dan pembayaran terverifikasi admin." },

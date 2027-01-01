@@ -42,3 +42,10 @@ Alternatif CLI: `npm i -g vercel && vercel --prod`.
 - Form ada di `/booking`; data tersimpan di Supabase dan diteruskan ke Google Sheets + Calendar lewat `valence-booking-webhook.gs`.
 - Salin `.env.example` menjadi `.env.local` (lokal) atau isi sebagai Environment Variables di Vercel. `SUPABASE_SERVICE_ROLE_KEY` bersifat rahasia dan hanya dipakai di server.
 - Persetujuan, pertanyaan tambahan, dan teks form disimpan di tabel `form_consents`, `form_questions`, `form_settings` (akan dikelola dari halaman admin).
+
+## Halaman admin (`/admin`)
+- Login memakai akun Supabase Auth yang terdaftar di tabel `admin_users`. Akses data dijaga oleh RLS di database, bukan hanya oleh tampilan.
+- Menu: Booking (ubah status, tutor, catatan), Ketersediaan (jam operasional per hari, tanggal libur, jam diblokir), Program dan harga, Zona transport, Testimoni, Tutor (dengan foto), Pengaturan form (teks, persetujuan, pertanyaan tambahan).
+- Perubahan konten tampil di website maksimal sekitar 1 menit (revalidasi halaman).
+- Menambah admin lain: buat user di Supabase (Authentication, Users), lalu jalankan di SQL Editor:
+  `insert into public.admin_users (user_id) select id from auth.users where email = 'email-admin@contoh.com';`

@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import type { FormConfig, Program } from "@/lib/types";
+import type { Availability, FormConfig, Program } from "@/lib/types";
 import { estimateCalc, rp, KELAS_SMA, SEMESTER, SUBJECTS_SMA, SUBJECTS_MHS } from "@/lib/price";
 import { site } from "@/config/site";
+import { slotsFor, PERIODS, periodOf, addMinutes, SESSION_MIN } from "@/lib/availability";
 
 const WA_RX = /^(\+62|62|0)8[0-9]{8,12}$/;
 const MAPS_RX = /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)\/?.*$/i;
@@ -18,8 +19,6 @@ const addDays = (s: string, n: number) => { const [y, m, d] = parts(s); return n
 const dayName = (s: string) => { const [y, m, d] = parts(s); return DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]; };
 const fmtLong = (s: string) => { const [y, m, d] = parts(s); return `${dayName(s)}, ${d} ${MONTHS[m - 1]} ${y}`; };
 const fmtShort = (s: string) => { const [, m, d] = parts(s); return `${dayName(s).slice(0, 3)}, ${d} ${MONTHS[m - 1].slice(0, 3)}`; };
-const TIMES = [["Pagi", ["07:00", "07:30", "08:00", "08:30", "09:00", "09:30", "10:00", "10:30"]], ["Siang", ["11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30"]],
-  ["Sore", ["15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30"]], ["Malam", ["19:00", "19:30", "20:00", "20:30"]]] as const;
 const MODE_LABEL: Record<string, string> = { online: "Online", offline_rumah: "Offline, tutor datang ke alamat siswa", offline_ub: "Offline, sekitar Perpustakaan UB" };
 
 type Slot = { date: string; time: string };
@@ -52,66 +51,85 @@ function Card({ title, icon, onEdit, children, className = "" }: { title: string
 }
 const KV = ({ k, v }: { k: string; v: React.ReactNode }) => <div><dt className="text-sm text-ink/60">{k}</dt><dd className="font-semibold text-navy">{v || "-"}</dd></div>;
 
-/** Pemilih jadwal: daftar sesi, kalender, dan jam mulai. */
-function Schedule({ slots, setSlots, error }: { slots: Slot[]; setSlots: (s: Slot[]) => void; error?: string }) {
+/** Pemilih jadwal: daftar sesi, kalender, lalu jam mulai. Ketersediaan mengikuti pengaturan admin. */
+function Schedule({ slots, setSlots, av, error }: { slots: Slot[]; setSlots: (s: Slot[]) => void; av: Availability; error?: string }) {
   const min = tomorrow();
   const [act, setAct] = useState(() => Math.max(0, slots.findIndex((s) => !ok(s))));
-  const base = slots[act]?.date || min;
-  const [view, setView] = useState(() => { const [y, m] = parts(base); return { y, m: m - 1 }; });
+  const [note, setNote] = useState("");
+  const [view, setView] = useState(() => { const [y, m] = parts(slots[act]?.date || min); return { y, m: m - 1 }; });
   const [minY, minM] = parts(min);
   const cur = slots[act] ?? { date: "", time: "" };
-  const put = (p: Partial<Slot>) => setSlots(slots.map((s, i) => (i === act ? { ...s, ...p } : s)));
+  const put = (p: Partial<Slot>) => { setNote(""); setSlots(slots.map((s, i) => (i === act ? { ...s, ...p } : s))); };
   const first = (new Date(Date.UTC(view.y, view.m, 1)).getUTCDay() + 6) % 7;
   const days = new Date(Date.UTC(view.y, view.m + 1, 0)).getUTCDate();
   const used = new Set(slots.filter((_, i) => i !== act).map((s) => s.date));
   const canPrev = view.y > minY || (view.y === minY && view.m + 1 > minM);
   const go = (d: number) => setView(({ y, m }) => { const t = new Date(Date.UTC(y, m + d, 1)); return { y: t.getUTCFullYear(), m: t.getUTCMonth() }; });
-  const pickTime = (time: string) => { put({ time }); if (cur.date) { const n = slots.findIndex((s, i) => i > act && !ok(s)); if (n >= 0) setAct(n); } };
-  const weekly = () => setSlots(slots.map((s, i) => (i === 0 ? s : { date: addDays(slots[0].date, 7 * i), time: slots[0].time })));
+  const times = cur.date ? slotsFor(cur.date, av) : [];
+  const groups = PERIODS.map(([label]) => [label, times.filter((t) => periodOf(t) === label)] as const).filter(([, l]) => l.length);
+  const pickDate = (date: string) => put({ date, time: slotsFor(date, av).includes(cur.time) ? cur.time : "" });
+  const pickTime = (time: string) => {
+    setNote(""); const next = slots.map((s, i) => (i === act ? { ...s, time } : s)); setSlots(next);
+    const n = next.findIndex((s, i) => i > act && !ok(s)); if (n >= 0) setAct(n);
+  };
+  const weekly = () => {
+    let miss = 0;
+    setSlots(slots.map((s, i) => { if (i === 0) return s; const d = addDays(slots[0].date, 7 * i), okT = slotsFor(d, av).includes(slots[0].time); if (!okT) miss++; return { date: slotsFor(d, av).length ? d : "", time: okT ? slots[0].time : "" }; }));
+    setNote(miss ? `${miss} sesi belum terisi karena jam atau tanggalnya tidak tersedia. Lengkapi sesi yang bertanda kosong secara manual.` : "Semua sesi sudah dijadwalkan setiap minggu.");
+  };
   return (
     <div>
-      <div className="grid gap-5 md:grid-cols-[190px_1fr]">
+      <div className="grid gap-6 md:grid-cols-[190px_1fr]">
         <ol className="flex gap-2 overflow-x-auto pb-1 md:flex-col md:overflow-visible" aria-label="Daftar sesi">
           {slots.map((s, i) => (
             <li key={i} className="shrink-0 md:shrink">
-              <button type="button" onClick={() => setAct(i)} aria-current={i === act} className={`flex w-full min-w-[130px] items-center gap-3 rounded-lg px-3 py-2.5 text-left transition ${i === act ? "bg-navy text-white" : "bg-white ring-1 ring-navy/15 hover:ring-teal/60"}`}>
+              <button type="button" onClick={() => setAct(i)} aria-current={i === act} className={`flex w-full min-w-[140px] items-center gap-3 rounded-lg px-3 py-2.5 text-left transition ${i === act ? "bg-navy text-white" : "bg-white ring-1 ring-navy/15 hover:ring-teal/60"}`}>
                 <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${ok(s) ? "bg-mint text-navy" : i === act ? "bg-white/20" : "bg-navy/10 text-navy"}`}>{ok(s) ? <Ico d={I.check} className="h-4 w-4" /> : i + 1}</span>
-                <span className="min-w-0"><span className="block text-sm font-semibold">Sesi {i + 1}</span><span className={`block truncate text-xs ${i === act ? "text-white/75" : "text-ink/60"}`}>{ok(s) ? `${fmtShort(s.date)}, ${s.time}` : "Belum diatur"}</span></span>
+                <span className="min-w-0"><span className="block text-sm font-semibold">Sesi {i + 1}</span><span className={`block truncate text-xs ${i === act ? "text-white/75" : "text-ink/60"}`}>{ok(s) ? `${fmtShort(s.date)}, ${s.time}` : s.date ? `${fmtShort(s.date)}, pilih jam` : "Belum diatur"}</span></span>
               </button>
             </li>
           ))}
         </ol>
-        <div className="min-w-0">
-          <div className="rounded-2xl border border-navy/15 bg-white p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <p className="font-display text-xl font-extrabold text-navy" aria-live="polite">{MONTHS[view.m]} {view.y}</p>
-              <div className="flex gap-1">
-                <button type="button" onClick={() => go(-1)} disabled={!canPrev} aria-label="Bulan sebelumnya" className="flex h-9 w-9 items-center justify-center rounded-full text-navy hover:bg-navy/5 disabled:opacity-30"><Ico d={I.left} className="h-4 w-4" /></button>
-                <button type="button" onClick={() => go(1)} aria-label="Bulan berikutnya" className="flex h-9 w-9 items-center justify-center rounded-full text-navy hover:bg-navy/5"><Ico d={I.right} className="h-4 w-4" /></button>
+        <div className="min-w-0 space-y-7">
+          <section aria-labelledby="pilih-tanggal">
+            <h3 id="pilih-tanggal" className="mb-3 flex items-center gap-2 text-[15px] font-semibold text-navy"><span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full bg-navy text-xs text-white">1</span>Pilih tanggal Sesi {act + 1}</h3>
+            <div className="rounded-2xl border border-navy/15 bg-white p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <p className="font-display text-xl font-extrabold text-navy" aria-live="polite">{MONTHS[view.m]} {view.y}</p>
+                <div className="flex gap-1">
+                  <button type="button" onClick={() => go(-1)} disabled={!canPrev} aria-label="Bulan sebelumnya" className="flex h-9 w-9 items-center justify-center rounded-full text-navy hover:bg-navy/5 disabled:opacity-30"><Ico d={I.left} className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => go(1)} aria-label="Bulan berikutnya" className="flex h-9 w-9 items-center justify-center rounded-full text-navy hover:bg-navy/5"><Ico d={I.right} className="h-4 w-4" /></button>
+                </div>
               </div>
+              <div className="grid grid-cols-7 text-center text-xs font-medium text-ink/55">{DOW.map((d) => <span key={d} className="py-1">{d}</span>)}</div>
+              <div className="grid grid-cols-7 gap-y-1">
+                {Array.from({ length: first }, (_, i) => <span key={"b" + i} />)}
+                {Array.from({ length: days }, (_, i) => {
+                  const d = iso(view.y, view.m, i + 1), off = d < min || slotsFor(d, av).length === 0, sel = d === cur.date;
+                  return <button key={d} type="button" disabled={off} onClick={() => pickDate(d)} aria-pressed={sel} aria-label={fmtLong(d)}
+                    className={`relative mx-auto flex h-11 w-11 items-center justify-center rounded-full font-display text-[15px] font-semibold tabular-nums transition ${sel ? "bg-navy text-white" : off ? "text-ink/25" : "text-navy hover:bg-teal-50"}`}>
+                    {i + 1}{used.has(d) && !sel && <span aria-hidden className="absolute bottom-1 h-1 w-1 rounded-full bg-gold" />}</button>;
+                })}
+              </div>
+              <p className="mt-2 border-t border-navy/10 pt-2 text-xs text-ink/60">Tanggal abu-abu tidak bisa dipilih (sudah lewat atau tidak ada jadwal). Titik emas menandai tanggal yang dipakai sesi lain.</p>
             </div>
-            <div className="grid grid-cols-7 text-center text-xs font-medium text-ink/55">{DOW.map((d) => <span key={d} className="py-1">{d}</span>)}</div>
-            <div className="grid grid-cols-7 gap-y-1">
-              {Array.from({ length: first }, (_, i) => <span key={"b" + i} />)}
-              {Array.from({ length: days }, (_, i) => {
-                const d = iso(view.y, view.m, i + 1), off = d < min, sel = d === cur.date;
-                return <button key={d} type="button" disabled={off} onClick={() => put({ date: d })} aria-pressed={sel} aria-label={fmtLong(d)}
-                  className={`relative mx-auto flex h-11 w-11 items-center justify-center rounded-full font-display text-[15px] font-semibold tabular-nums transition ${sel ? "bg-navy text-white" : off ? "text-ink/25" : "text-navy hover:bg-teal-50"}`}>
-                  {i + 1}{used.has(d) && !sel && <span aria-hidden className="absolute bottom-1 h-1 w-1 rounded-full bg-gold" />}</button>;
-              })}
-            </div>
-          </div>
-          <div className="mt-4">
-            <p className="text-[15px] font-semibold text-navy">Jam mulai Sesi {act + 1}{cur.date && <span className="font-normal text-ink/65">, {fmtLong(cur.date)}</span>}</p>
-            <div className="mt-2 space-y-2.5">
-              {TIMES.map(([label, list]) => <div key={label} className="flex flex-wrap items-center gap-1.5"><span className="w-12 text-xs text-ink/55">{label}</span>
-                {list.map((t) => <button key={t} type="button" onClick={() => pickTime(t)} aria-pressed={cur.time === t} className={`min-h-[36px] rounded-md px-2.5 text-sm font-medium tabular-nums transition ${cur.time === t ? "bg-navy text-white" : "bg-white text-navy ring-1 ring-navy/15 hover:ring-teal"}`}>{t}</button>)}</div>)}
-              <label className="flex items-center gap-2 text-sm text-ink/70">Jam lain <input type="time" value={cur.time} onChange={(e) => put({ time: e.target.value })} className="rounded-md border border-navy/20 bg-white px-2 py-1 text-sm text-ink" /></label>
-            </div>
-          </div>
+          </section>
+          <section aria-labelledby="pilih-jam">
+            <h3 id="pilih-jam" className="mb-3 flex items-center gap-2 text-[15px] font-semibold text-navy"><span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full bg-navy text-xs text-white">2</span>Pilih jam mulai Sesi {act + 1}</h3>
+            {!cur.date ? <p className="rounded-xl border border-dashed border-navy/25 px-4 py-6 text-center text-sm text-ink/65">Pilih tanggal di kalender dulu. Jam yang tersedia akan muncul di sini.</p>
+              : !groups.length ? <p role="status" className="rounded-xl bg-red-50 px-4 py-4 text-sm font-medium text-red-800">Tidak ada jam tersedia pada {fmtLong(cur.date)}. Pilih tanggal lain.</p>
+              : <div className="space-y-4">
+                {groups.map(([label, list]) => <div key={label}><p className="mb-1.5 text-sm font-semibold text-ink/70">{label}</p>
+                  <div className="grid grid-cols-4 gap-2 sm:grid-cols-5" role="group" aria-label={`Jam ${label.toLowerCase()}`}>
+                    {list.map((t) => <button key={t} type="button" onClick={() => pickTime(t)} aria-pressed={cur.time === t} className={`h-11 rounded-lg text-sm font-semibold tabular-nums transition ${cur.time === t ? "bg-navy text-white ring-2 ring-navy ring-offset-2" : "bg-white text-navy ring-1 ring-navy/20 hover:bg-teal-50 hover:ring-teal"}`}>{t}</button>)}</div></div>)}
+              </div>}
+            <p className={`mt-4 rounded-lg px-4 py-3 text-sm ${ok(cur) ? "bg-mint-50 font-medium text-navy" : "bg-navy/5 text-ink/65"}`} aria-live="polite">
+              {ok(cur) ? `Sesi ${act + 1}: ${fmtLong(cur.date)}, pukul ${cur.time} sampai ${addMinutes(cur.time, SESSION_MIN)} (${SESSION_MIN} menit).` : `Sesi ${act + 1} belum dijadwalkan.`}</p>
+          </section>
         </div>
       </div>
-      {slots.length > 1 && ok(slots[0]) && <button type="button" onClick={weekly} className="mt-4 text-sm font-semibold text-teal underline underline-offset-4 hover:text-navy">Jadwalkan semua sesi setiap minggu pada hari dan jam yang sama dengan Sesi 1</button>}
+      {slots.length > 1 && ok(slots[0]) && <button type="button" onClick={weekly} className="mt-5 text-sm font-semibold text-teal underline underline-offset-4 hover:text-navy">Jadwalkan semua sesi setiap minggu pada hari dan jam yang sama dengan Sesi 1</button>}
+      {note && <p role="status" className="mt-2 text-sm text-ink/75">{note}</p>}
       {error && <p role="alert" className="mt-3 text-sm font-medium text-red-700">{error}</p>}
     </div>
   );
@@ -154,6 +172,7 @@ export function BookingWizard({ programs, form, adminWa, preview = false }: { pr
         const s = f.slots[i];
         if (!ok(s)) { e.schedule = `Sesi ${i + 1} belum lengkap. Pilih tanggal di kalender dan jam mulainya.`; break; }
         if (s.date < tomorrow()) { e.schedule = `Sesi ${i + 1} harus mulai paling cepat besok.`; break; }
+        if (!slotsFor(s.date, form.availability).includes(s.time)) { e.schedule = `Sesi ${i + 1}: jam ${s.time} tidak tersedia pada tanggal itu. Pilih jam lain.`; break; }
         if (seen.has(s.date + s.time)) { e.schedule = `Sesi ${i + 1} memakai tanggal dan jam yang sama dengan sesi lain.`; break; }
         seen.add(s.date + s.time);
       }
@@ -257,7 +276,7 @@ export function BookingWizard({ programs, form, adminWa, preview = false }: { pr
         </div>}
         {step === 1 && <div className="space-y-6">
           <div><h2 className="font-display text-3xl font-extrabold text-navy">Pilih jadwal {f.sessions} sesi</h2><p className="mt-1 text-ink/70">Pilih satu sesi di kiri, lalu tentukan tanggal dan jam mulainya. Jadwal ini usulan; jadwal final disepakati bersama admin dan tutor.</p></div>
-          <Schedule slots={f.slots} setSlots={(slots) => set({ slots })} error={err.schedule} />
+          <Schedule slots={f.slots} setSlots={(slots) => set({ slots })} av={form.availability} error={err.schedule} />
         </div>}
         {step === 2 && <div className="space-y-7">
           <div><h2 className="font-display text-3xl font-extrabold text-navy">Format dan lokasi</h2><p className="mt-1 text-ink/70">Cara belajar yang kamu inginkan.</p></div>

@@ -5,4 +5,5 @@ export type Testi = { name: string; role: string; text: string };
 export type Tutor = { id: string; name: string; headline: string; bio: string; subjects: string[]; photo_url: string | null };
 export type SiteData = { programs: Program[]; zones: Zone[]; testimonials: Testi[]; tutors: Tutor[]; live: boolean };
 export type FormQuestion = { id: string; label: string; help: string; kind: "text" | "textarea" | "select"; options: string[]; required: boolean };
-export type FormConfig = { consents: { id: string; label: string }[]; questions: FormQuestion[]; settings: Record<string, string> };
+export type Availability = { step: number; rules: { weekday: number; open: boolean; start: string; end: string }[]; blackouts: { date: string; start?: string; end?: string; reason: string }[] };
+export type FormConfig = { availability: Availability; consents: { id: string; label: string }[]; questions: FormQuestion[]; settings: Record<string, string> };
