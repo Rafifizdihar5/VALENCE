@@ -29,7 +29,7 @@ export function AdminApp() {
   if (!sb) return <main className="p-8"><p className="max-w-lg rounded-xl bg-gold-50 p-4 text-sm text-navy">Supabase belum dikonfigurasi. Isi NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (lihat .env.example).</p></main>;
   if (session === undefined) return <main className="p-8 text-sm text-ink/60">Memuat...</main>;
   if (!session) {
-    const login = async (e: React.FormEvent) => { e.preventDefault(); setMsg(""); const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pw }); if (error) setMsg("Gagal masuk: email atau password tidak sesuai."); };
+    const login = async (e: React.FormEvent) => { e.preventDefault(); setMsg(""); const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pw }); if (error) setMsg(/invalid login credentials/i.test(error.message) ? "Email atau password tidak sesuai." : `Gagal masuk: ${error.message}. Periksa pengaturan Supabase di Vercel (buka /api/health).`); };
     return (
       <main className="flex min-h-screen items-center justify-center bg-paper px-5">
         <form onSubmit={login} className="w-full max-w-sm space-y-4 rounded-2xl border border-navy/10 bg-white p-7">
@@ -37,6 +37,7 @@ export function AdminApp() {
           <Lbl label="Email"><input type="email" autoComplete="username" className={inp} value={email} onChange={(e) => setEmail(e.target.value)} required /></Lbl>
           <Lbl label="Password"><input type="password" autoComplete="current-password" className={inp} value={pw} onChange={(e) => setPw(e.target.value)} required /></Lbl>
           <Msg m={msg} /><button className={`${btnP} w-full`} type="submit">Masuk</button>
+          <p className="text-center text-xs text-ink/50">Terhubung ke {(() => { try { return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").host; } catch { return "-"; } })()}</p>
         </form>
       </main>
     );
