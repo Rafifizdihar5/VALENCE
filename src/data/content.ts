@@ -9,6 +9,7 @@ export const why = [
 ] as const;
 
 export const programs = [
+  { level: "sd", name: "Primary Cambridge", audience: "SD International Curriculum", text: "Pendampingan belajar untuk siswa SD kurikulum internasional Cambridge: penguatan konsep English, Mathematics, dan Science, latihan soal, serta evaluasi pemahaman sesuai level Primary. Materi disesuaikan dengan kebutuhan dan capaian belajar anak." },
   { level: "sma", name: "Regular Subject Tutoring", audience: "SMA kelas 10, 11, 12", text: "Pendampingan materi sekolah, penguatan konsep, latihan soal, dan evaluasi pemahaman sesuai kurikulum serta kebutuhan siswa. Tujuannya membantu siswa memahami materi dan lebih siap menghadapi pembelajaran serta ujian sekolah." },
   { level: "sma", name: "TKA Preparation", audience: "Persiapan Tes Kemampuan Akademik", text: "Penguatan materi yang relevan, latihan soal, pembahasan strategi, dan evaluasi area yang perlu ditingkatkan. Fokus pada pemahaman, analisis, dan kesiapan asesmen." },
   { level: "sma", name: "UTBK Preparation", audience: "Persiapan UTBK", text: "Penguatan konsep, latihan penalaran dan soal, pembahasan kesalahan, strategi pengerjaan, serta latihan pengelolaan waktu." },
@@ -64,4 +65,10 @@ export const gallery = [
   { src: "/images/doc-kelas.jpg", w: 308, h: 410, alt: "Dokumentasi kelas: tutor VALENCE bersama sekelompok siswa di depan papan tulis proyektor", cap: "Dokumentasi kelas" },
   { src: "/images/doc-sesi-online.jpg", w: 338, h: 210, alt: "Tangkapan layar sesi belajar online melalui Google Meet dengan materi di layar", cap: "Sesi belajar online" },
   { src: "/images/doc-tatap-muka.jpg", w: 1200, h: 900, alt: "Tutor VALENCE dan Erina berfoto bersama di area kampus saat sesi belajar", cap: "Sesi belajar tatap muka" },
+];
+
+export const subjectsSd = [
+  { name: "English", sym: "Aa" },
+  { name: "Mathematics", sym: "x²" },
+  { name: "Science", sym: "Sc" },
 ];

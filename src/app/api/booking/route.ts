@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { serviceClient } from "@/lib/supabase";
 import { getSiteData, getFormConfig } from "@/lib/data";
 import { slotsFor } from "@/lib/availability";
-import { estimate, KELAS_SMA, SEMESTER, SUBJECTS_SMA, SUBJECTS_MHS } from "@/lib/price";
+import { estimate, KELAS_SMA, SEMESTER, LEVEL_SD, SUBJECTS_SMA, SUBJECTS_MHS, SUBJECTS_SD } from "@/lib/price";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -30,10 +30,10 @@ export async function POST(req: Request) {
   const prog = programs.find((p) => p.id === b.programId);
   if (!prog) return bad("Program tidak ditemukan. Muat ulang halaman.");
   const uni = prog.level === "mahasiswa";
-  const subjects: string[] = Array.isArray(b.subjects) ? b.subjects.filter((s: unknown) => (uni ? SUBJECTS_MHS : SUBJECTS_SMA).includes(s as string)) : [];
+  const subjects: string[] = Array.isArray(b.subjects) ? b.subjects.filter((s: unknown) => (uni ? SUBJECTS_MHS : prog.level === "sd" ? SUBJECTS_SD : SUBJECTS_SMA).includes(s as string)) : [];
   if (!subjects.length) return bad("Pilih mata pelajaran yang sesuai.");
   const kelas = str(b.kelas, 60);
-  if (!(uni ? SEMESTER : KELAS_SMA).includes(kelas)) return bad("Kelas atau semester tidak valid.");
+  if (!(uni ? SEMESTER : prog.level === "sd" ? LEVEL_SD : KELAS_SMA).includes(kelas)) return bad("Kelas atau semester tidak valid.");
   const n = Number(b.sessions);
   if (!Number.isInteger(n) || (uni ? n < 1 || n > 12 : ![4, 8, 12].includes(n))) return bad("Jumlah sesi tidak valid.");
   const slots = Array.isArray(b.slots) ? b.slots : [];

@@ -3,6 +3,8 @@ export const rp = (n: number) => "Rp" + Math.round(n).toString().replace(/\B(?=(
 export const range = (a: number[]): [number, number] => [Math.min(...a), Math.max(...a)];
 export const KELAS_SMA = ["Kelas 10", "Kelas 11", "Kelas 12"];
 export const SEMESTER = ["Semester 1–2 (Basic)", "Semester 3–4 (Intermediate)", "Semester 5–6 (Advanced)", "Semester 7 ke atas (dikonfirmasi admin)"];
+export const LEVEL_SD = ["Primary 1–3", "Primary 4–5", "Primary 6"];
+export const SUBJECTS_SD = ["English", "Mathematics", "Science"];
 export const SUBJECTS_SMA = ["Matematika", "Fisika", "Kimia", "Biologi"];
 export const SUBJECTS_MHS = [...SUBJECTS_SMA, "Statistika"];
 
@@ -11,7 +13,7 @@ export function estimateCalc(p: Program, kelas: string, format: string, n: numbe
   if (!p || !n) return null;
   let row = p.prices[0];
   if (p.prices.length > 1) {
-    const i = p.level === "sma" ? p.prices.findIndex((r) => r.label === kelas) : SEMESTER.indexOf(kelas);
+    const i = p.level === "mahasiswa" ? SEMESTER.indexOf(kelas) : p.prices.findIndex((r) => r.label === kelas);
     row = p.prices[i] ?? (undefined as never);
   }
   if (!row) return null;

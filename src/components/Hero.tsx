@@ -1,6 +1,6 @@
 import { site } from "@/config/site";
 import { BookingButton } from "./Booking";
-import { subjects } from "@/data/content";
+import { subjects, subjectsSd } from "@/data/content";
 
 /** Tagline sebagai molekul: "Knowledge" dan "Potential" terikat (bonds with). */
 function TaglineMolecule() {
@@ -30,7 +30,7 @@ export function Hero() {
         <div className="grid items-center gap-6 lg:grid-cols-[1.15fr_.85fr]">
           <div>
             <h1 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-navy sm:text-5xl lg:text-6xl">Belajar yang terarah, personal, dan terjangkau.</h1>
-            <p className="mt-5 max-w-xl text-lg text-ink/80">Pendampingan akademik untuk siswa SMA dan mahasiswa, mulai dari penguatan konsep hingga persiapan TKA, UTBK, dan Olimpiade Sains.</p>
+            <p className="mt-5 max-w-xl text-lg text-ink/80">Pendampingan akademik untuk siswa SD Cambridge, SMA, dan mahasiswa, mulai dari penguatan konsep hingga persiapan TKA, UTBK, dan Olimpiade Sains.</p>
             <div className="mt-6 flex flex-wrap gap-3"><BookingButton /><a href="#program" className="btn-line">Lihat Program & Harga</a></div>
           </div>
           <TaglineMolecule />
@@ -43,6 +43,8 @@ export function Hero() {
               <span><span className="block font-display font-bold text-navy">{s.name}</span><span className="block text-xs text-ink/70">{s.note}</span></span>
             </li>)}
           </ul>
+          <p className="mt-4 flex flex-wrap items-center gap-2 text-sm"><span className="font-semibold text-teal">Primary Cambridge (SD):</span>
+            {subjectsSd.map((s) => <span key={s.name} className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 font-medium text-navy ring-1 ring-navy/15"><span aria-hidden className="font-display text-xs font-bold text-teal">{s.sym}</span>{s.name}</span>)}</p>
         </div>
       </div>
     </section>

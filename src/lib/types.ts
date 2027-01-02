@@ -1,5 +1,5 @@
 export type PriceRow = { label: string; private?: number[]; group?: number[]; session?: { private: number; online: number; offline: number } };
-export type Program = { id: string; name: string; level: "sma" | "mahasiswa"; audience: string; description: string; model: "paket" | "per_sesi"; prices: PriceRow[] };
+export type Program = { id: string; name: string; level: "sd" | "sma" | "mahasiswa"; audience: string; description: string; model: "paket" | "per_sesi"; prices: PriceRow[] };
 export type Zone = { label: string; cost: string; areas: string[] };
 export type Testi = { name: string; role: string; text: string };
 export type Tutor = { id: string; name: string; headline: string; bio: string; subjects: string[]; photo_url: string | null };

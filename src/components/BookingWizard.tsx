@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import type { Availability, FormConfig, Program } from "@/lib/types";
-import { estimateCalc, rp, KELAS_SMA, SEMESTER, SUBJECTS_SMA, SUBJECTS_MHS } from "@/lib/price";
+import { estimateCalc, rp, KELAS_SMA, SEMESTER, LEVEL_SD, SUBJECTS_SMA, SUBJECTS_MHS, SUBJECTS_SD } from "@/lib/price";
 import { site } from "@/config/site";
 import { slotsFor, PERIODS, periodOf, addMinutes, SESSION_MIN } from "@/lib/availability";
 
@@ -146,6 +146,11 @@ export function BookingWizard({ programs, form, adminWa, preview = false }: { pr
   const set = (p: Partial<typeof f>) => setF((s) => ({ ...s, ...p }));
   const prog = programs.find((p) => p.id === f.programId);
   const uni = prog?.level === "mahasiswa";
+  const sd = prog?.level === "sd";
+  const subjOpts = uni ? SUBJECTS_MHS : sd ? SUBJECTS_SD : SUBJECTS_SMA;
+  const kelasOpts = uni ? SEMESTER : sd ? LEVEL_SD : KELAS_SMA;
+  const kelasLabel = uni ? "Semester" : sd ? "Level" : "Kelas";
+  const levelLabel = uni ? "Mahasiswa" : sd ? "SD Cambridge" : "SMA";
   const sesiOpts = !prog ? [] : uni ? Array.from({ length: 12 }, (_, i) => i + 1) : [4, 8, 12];
   const modeKey = f.mode === "online" ? "online" : "offline";
   const est = useMemo(() => (prog ? estimateCalc(prog, f.kelas, f.format, f.sessions, modeKey) : null), [prog, f.kelas, f.format, f.sessions, modeKey]);
@@ -163,7 +168,7 @@ export function BookingWizard({ programs, form, adminWa, preview = false }: { pr
       if (!WA_RX.test(f.wa.replace(/[\s-]/g, ""))) e.wa = "Nomor WhatsApp belum sesuai. Tulis tanpa spasi, contoh 081234567890.";
       if (!prog) e.program = "Pilih salah satu program.";
       if (prog && !f.subjects.length) e.subjects = "Pilih minimal satu mata pelajaran.";
-      if (prog && !f.kelas) e.kelas = uni ? "Pilih semester." : "Pilih kelas.";
+      if (prog && !f.kelas) e.kelas = `Pilih ${kelasLabel.toLowerCase()}.`;
       if (prog && !f.sessions) e.sessions = "Pilih jumlah sesi.";
     }
     if (n === 1) {
@@ -263,14 +268,14 @@ export function BookingWizard({ programs, form, adminWa, preview = false }: { pr
           <Field label="Asal sekolah atau kampus" hint="Boleh dikosongkan."><input className={inp} value={f.school} onChange={(e) => set({ school: e.target.value })} /></Field>
           <div className="border-t border-navy/10 pt-8"><Field label="Program" error={err.program}>
             <div className="space-y-4" role="radiogroup">
-              {(["sma", "mahasiswa"] as const).map((lv) => <div key={lv}><p className="mb-2 text-sm font-semibold text-teal">{lv === "sma" ? "Untuk siswa SMA" : "Untuk mahasiswa"}</p>
+              {(["sd", "sma", "mahasiswa"] as const).map((lv) => programs.some((p) => p.level === lv) && <div key={lv}><p className="mb-2 text-sm font-semibold text-teal">{lv === "sd" ? "Untuk siswa SD kurikulum Cambridge" : lv === "sma" ? "Untuk siswa SMA" : "Untuk mahasiswa"}</p>
                 <div className="grid gap-2 sm:grid-cols-2">{programs.filter((p) => p.level === lv).map((p) => <Choice key={p.id} on={f.programId === p.id} onClick={() => pickProgram(p.id)} title={p.name} sub={p.audience} />)}</div></div>)}
             </div></Field></div>
           {prog && <div className="space-y-6">
-            <Field label="Mata pelajaran" hint={uni ? undefined : "Statistika hanya untuk mahasiswa."} error={err.subjects}><div className="grid gap-2 sm:grid-cols-3">{(uni ? SUBJECTS_MHS : SUBJECTS_SMA).map((s) => <Choice key={s} type="checkbox" on={f.subjects.includes(s)} onClick={() => toggleSub(s)} title={s} />)}</div></Field>
-            <Field label={uni ? "Semester" : "Kelas"} error={err.kelas}><div className="grid gap-2 sm:grid-cols-2" role="radiogroup">{(uni ? SEMESTER : KELAS_SMA).map((k) => <Choice key={k} on={f.kelas === k} onClick={() => set({ kelas: k })} title={k} />)}</div></Field>
+            <Field label="Mata pelajaran" hint={uni || sd ? undefined : "Statistika hanya untuk mahasiswa."} error={err.subjects}><div className="grid gap-2 sm:grid-cols-3">{subjOpts.map((s) => <Choice key={s} type="checkbox" on={f.subjects.includes(s)} onClick={() => toggleSub(s)} title={s} />)}</div></Field>
+            <Field label={kelasLabel} error={err.kelas}><div className="grid gap-2 sm:grid-cols-2" role="radiogroup">{kelasOpts.map((k) => <Choice key={k} on={f.kelas === k} onClick={() => set({ kelas: k })} title={k} />)}</div></Field>
             <Field label="Materi atau mata kuliah yang ingin dipelajari" hint="Boleh dikosongkan. Contoh: Limit dan Turunan, Kimia Dasar."><input className={inp} value={f.topic} onChange={(e) => set({ topic: e.target.value })} /></Field>
-            <Field label="Jumlah sesi" hint={uni ? "Mahasiswa dipesan per sesi, 1 sampai 12 sesi. Satu sesi 90 menit." : "SMA memakai paket 4, 8, atau 12 sesi. Satu sesi 90 menit."} error={err.sessions}>
+            <Field label="Jumlah sesi" hint={uni ? "Mahasiswa dipesan per sesi, 1 sampai 12 sesi. Satu sesi 90 menit." : "Siswa SD dan SMA memakai paket 4, 8, atau 12 sesi. Satu sesi 90 menit."} error={err.sessions}>
               <div className="flex flex-wrap gap-2" role="radiogroup">{sesiOpts.map((n) => <button key={n} type="button" role="radio" aria-checked={f.sessions === n} onClick={() => pickSessions(n)} className={`min-h-[44px] min-w-[52px] rounded-lg border px-4 font-display font-bold tabular-nums transition ${f.sessions === n ? "border-navy bg-navy text-white" : "border-navy/20 bg-white text-navy hover:border-teal"}`}>{n}</button>)}</div>
             </Field></div>}
         </div>}
@@ -319,7 +324,7 @@ export function BookingWizard({ programs, form, adminWa, preview = false }: { pr
             </Card>
             <Card title="Data pemesan" icon={I.user} onEdit={() => edit(0)}>
               <p className="font-display text-2xl font-extrabold text-navy">{f.name}</p>
-              <span className="mt-2 inline-block rounded-full bg-teal-50 px-3 py-1 text-sm font-semibold text-teal">{uni ? "Mahasiswa" : "SMA"}, {f.kelas}</span>
+              <span className="mt-2 inline-block rounded-full bg-teal-50 px-3 py-1 text-sm font-semibold text-teal">{levelLabel}, {f.kelas}</span>
               <dl className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
                 <KV k="WhatsApp" v={f.wa} /><KV k="Asal sekolah atau kampus" v={f.school} />
                 <div className="sm:col-span-2"><KV k="Mata pelajaran" v={f.subjects.join(", ")} /></div>

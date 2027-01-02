@@ -23,3 +23,10 @@ export const transport: TransportRow[] = [
   { label: "Zona 2 di luar Kota Malang", cost: "Rp16.000 per kedatangan tutor", areas: ["Kota Batu (terutama pusat Kota Batu dan area yang masih terjangkau dari UB)", "Singosari", "Lawang"] },
   { label: "Di luar zona yang ditentukan", cost: "Disepakati secara individual dengan admin" },
 ];
+
+// Primary Cambridge (SD). Private = total paket; group = per siswa per sesi (diskon 10% dari harga per sesi private).
+export const cambridge = [
+  { name: "Primary 1–3", private: [320000, 600000, 816000], group: [72000, 67500, 61200] },
+  { name: "Primary 4–5", private: [360000, 680000, 900000], group: [81000, 76500, 67500] },
+  { name: "Primary 6", private: [440000, 800000, 1080000], group: [99000, 90000, 81000] },
+];

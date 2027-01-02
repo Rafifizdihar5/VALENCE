@@ -1,12 +1,15 @@
 import { programs as P, testimonials as T } from "@/data/content";
-import { highSchool, university, transport } from "@/data/pricing";
+import { highSchool, university, transport, cambridge } from "@/data/pricing";
 import type { SiteData, FormConfig } from "./types";
 import { defaultAvailability } from "./availability";
 
 /** Data cadangan (dipakai bila Supabase belum dikonfigurasi, misalnya saat pratinjau). */
 export const fallbackData: SiteData = {
   live: false,
-  programs: P.map((p, i) => p.level === "uni"
+  programs: P.map((p, i) => p.level === "sd"
+    ? { id: `fb-${i}`, name: p.name, level: "sd" as const, audience: p.audience, description: p.text, model: "paket" as const,
+        prices: cambridge.map((r) => ({ label: r.name, private: r.private, group: r.group })) }
+    : p.level === "uni"
     ? { id: `fb-${i}`, name: p.name, level: "mahasiswa" as const, audience: p.audience, description: p.text, model: "per_sesi" as const,
         prices: university.map((u) => ({ label: `${u.cat} · ${u.sem}`, session: { private: u.private, online: u.online, offline: u.offline } })) }
     : { id: `fb-${i}`, name: p.name, level: "sma" as const, audience: p.audience, description: p.text, model: "paket" as const,

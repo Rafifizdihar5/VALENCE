@@ -3,7 +3,7 @@ export const site = {
   name: "VALENCE",
   tagline: "Where Knowledge Bonds with Potential.",
   description:
-    "VALENCE: layanan pembelajaran akademik yang personal dan terjangkau untuk siswa SMA dan mahasiswa. Private atau group, online atau offline, termasuk persiapan TKA, UTBK, dan Olimpiade Sains.",
+    "VALENCE: layanan pembelajaran akademik yang personal dan terjangkau untuk siswa SD Cambridge, SMA, dan mahasiswa. Private atau group, online atau offline, termasuk persiapan TKA, UTBK, dan Olimpiade Sains.",
   // Semua tombol booking membuka form booking di website (halaman /booking).
   bookingHref: "/booking",
   bookingLabel: "Booking Sesi",

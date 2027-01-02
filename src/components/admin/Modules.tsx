@@ -37,7 +37,7 @@ export function Bookings({ sb }: { sb: SupabaseClient }) {
         <div className="mb-5 space-y-4 rounded-xl border border-teal/40 bg-white p-5">
           <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs text-ink/55">Kode {open.id.slice(0, 8).toUpperCase()}, masuk {fmt(open.created_at)}</p><h3 className="font-display text-xl font-extrabold text-navy">{open.name}</h3></div><button className={btnS} onClick={() => setOpen(null)}>Tutup</button></div>
           <dl className="grid gap-4 sm:grid-cols-3">
-            <KV k="WhatsApp" v={<a className="text-teal underline" href={waLink(open.wa)} target="_blank" rel="noopener noreferrer">{open.wa}</a>} /><KV k="Asal" v={open.school} /><KV k="Jenjang" v={open.level === "sma" ? "SMA" : "Mahasiswa"} />
+            <KV k="WhatsApp" v={<a className="text-teal underline" href={waLink(open.wa)} target="_blank" rel="noopener noreferrer">{open.wa}</a>} /><KV k="Asal" v={open.school} /><KV k="Jenjang" v={({ sd: "SD Cambridge", sma: "SMA", mahasiswa: "Mahasiswa" } as Record<string, string>)[open.level]} />
             <KV k="Program" v={open.program_name} /><KV k="Kelas atau semester" v={open.class_semester} /><KV k="Mata pelajaran" v={open.subjects?.join(", ")} />
             <KV k="Format" v={open.format === "group" ? `Group, ${open.group_size} siswa` : "Private"} /><KV k="Mode" v={MODE[open.mode]} />
             <KV k="Lokasi" v={open.maps_url ? <a className="break-all text-teal underline" href={open.maps_url} target="_blank" rel="noopener noreferrer">Buka Google Maps</a> : open.mode === "online" ? "Online" : "Sekitar Perpustakaan UB"} />
@@ -154,14 +154,14 @@ export function Programs({ sb }: { sb: SupabaseClient }) {
       <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
         <div className="space-y-2">
           <button className={`${btnP} w-full`} onClick={fresh}>Tambah program</button>
-          <ul className="space-y-1">{list.map((p) => <li key={p.id}><button onClick={() => pick(p)} aria-current={cur?.id === p.id} className={`w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${cur?.id === p.id ? "bg-navy text-white" : "bg-white text-navy ring-1 ring-navy/15 hover:ring-teal"}`}>{p.name}<span className={`block text-xs font-normal ${cur?.id === p.id ? "text-white/70" : "text-ink/55"}`}>{p.level === "sma" ? "SMA" : "Mahasiswa"}{p.is_active ? "" : ", disembunyikan"}</span></button></li>)}</ul>
+          <ul className="space-y-1">{list.map((p) => <li key={p.id}><button onClick={() => pick(p)} aria-current={cur?.id === p.id} className={`w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${cur?.id === p.id ? "bg-navy text-white" : "bg-white text-navy ring-1 ring-navy/15 hover:ring-teal"}`}>{p.name}<span className={`block text-xs font-normal ${cur?.id === p.id ? "text-white/70" : "text-ink/55"}`}>{({ sd: "SD Cambridge", sma: "SMA", mahasiswa: "Mahasiswa" } as Record<string, string>)[p.level]}{p.is_active ? "" : ", disembunyikan"}</span></button></li>)}</ul>
         </div>
         {cur ? (
           <div className="space-y-5 rounded-xl border border-navy/10 bg-white p-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <Lbl label="Nama program *"><input className={inp} value={cur.name} onChange={(e) => setCur({ ...cur, name: e.target.value })} /></Lbl>
               <Lbl label="Keterangan singkat"><input className={inp} value={cur.audience} onChange={(e) => setCur({ ...cur, audience: e.target.value })} /></Lbl>
-              <Lbl label="Jenjang"><select className={inp} value={cur.level} onChange={(e) => setCur({ ...cur, level: e.target.value })}><option value="sma">SMA</option><option value="mahasiswa">Mahasiswa</option></select></Lbl>
+              <Lbl label="Jenjang"><select className={inp} value={cur.level} onChange={(e) => setCur({ ...cur, level: e.target.value })}><option value="sd">SD (Cambridge)</option><option value="sma">SMA</option><option value="mahasiswa">Mahasiswa</option></select></Lbl>
               <Lbl label="Model harga" help="Paket: 4/8/12 sesi. Per sesi: harga satuan."><select className={inp} value={cur.pricing_model} disabled={!!cur.id} onChange={(e) => setCur({ ...cur, pricing_model: e.target.value })}><option value="paket">Paket (SMA)</option><option value="per_sesi">Per sesi (mahasiswa)</option></select></Lbl>
               <div className="sm:col-span-2"><Lbl label="Deskripsi"><textarea rows={3} className={inp} value={cur.description} onChange={(e) => setCur({ ...cur, description: e.target.value })} /></Lbl></div>
               <Lbl label="Urutan"><input type="number" className={inp} value={cur.sort_order} onChange={(e) => setCur({ ...cur, sort_order: e.target.value })} /></Lbl>

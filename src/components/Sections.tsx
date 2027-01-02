@@ -56,10 +56,20 @@ export function Why() {
   );
 }
 export function Programs({ programs, zones }: { programs: Program[]; zones: Zone[] }) {
-  const sma = programs.filter((p) => p.level === "sma"), uni = programs.filter((p) => p.level === "mahasiswa");
+  const sd = programs.filter((p) => p.level === "sd"), sma = programs.filter((p) => p.level === "sma"), uni = programs.filter((p) => p.level === "mahasiswa");
   return (
     <section id="program" aria-labelledby="t-prog" className="section bg-white"><div className="container-x">
       <Head id="t-prog" title="Program & Harga" lead="Pilih program sesuai jenjangmu. Klik rentang harga untuk melihat rincian lengkap." />
+      {sd.map((p, i) => <div key={p.name} className="mb-5 grid gap-4 rounded-[1.5rem] border border-mint/60 bg-mint-50 p-5 sm:p-7 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-8">
+        <div>
+          <p className="inline-block rounded-full bg-mint px-4 py-1 text-xs font-bold uppercase tracking-widest text-navy">SD Cambridge</p>
+          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-teal">{p.audience}</p>
+          <h3 className="font-display text-2xl font-bold text-navy">{p.name}</h3>
+          <p className="mt-1 text-sm text-ink/80">{p.description}</p>
+          <ul className="mt-3 flex flex-wrap gap-2">{p.prices.map((r) => <li key={r.label} className="rounded-full bg-white px-3 py-1 text-sm font-medium text-navy ring-1 ring-navy/15">{r.label}</li>)}</ul>
+        </div>
+        <div><ProgramPrice id={`harga-sd-${i}`} program={p} /></div>
+      </div>)}
       <div className="grid overflow-hidden rounded-[1.5rem] border border-navy/10 shadow-sm lg:grid-cols-2">
         <div className="bg-teal-50 p-5 sm:p-7">
           <p className="inline-block rounded-full bg-teal px-4 py-1 text-xs font-bold uppercase tracking-widest text-white">SMA</p>
